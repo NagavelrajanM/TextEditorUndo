@@ -1,0 +1,157 @@
+I carefully went through your handwritten Java program in the images.
+It is a Text Editor with Undo functionality using a custom stack implementation.
+
+Here’s the analysis:
+
+
+---
+
+✅ Correct Parts
+
+You correctly defined an interface Stack with push(), pop(), peek(), and isEmpty().
+
+The ArrayStack implements the Stack interface properly with an internal array.
+
+The push() method handles stack overflow.
+
+The pop() method handles stack underflow.
+
+The peek() method returns the top element without removing it.
+
+The TextEditorUndo class uses a menu with switch-case for text operations.
+
+Undo feature works by popping from the stack.
+
+Current text feature works by peeking the stack.
+
+Exit and default case are handled.
+
+
+
+---
+
+⚠️ Small Issues to Fix
+
+1. Array initialization
+
+private String[] elements = new string[10];
+
+→ string should be String (capital S).
+
+
+2. Case fallthrough
+
+In switch(choice), after each case, you correctly used break; except for case 2 in your notes (check if break; is there, otherwise it may fall through).
+
+
+
+3. Exit handling
+
+In case 4, you have both sc.close(); and return; → that is fine, but return; already exits main.
+
+
+
+4. Formatting / Best practice
+
+Use System.out.println() consistently (some places you wrote System.out.printIn() with a capital I instead of lowercase l — looks like a handwriting issue, but in Java it must be lowercase println).
+
+
+
+
+
+---
+
+✅ Final Corrected Program
+
+import java.util.*;
+
+interface Stack {
+    void push(String item);
+    String pop();
+    String peek();
+    boolean isEmpty();
+}
+
+class ArrayStack implements Stack {
+    private String[] elements = new String[10];
+    private int top = -1;
+
+    public void push(String item) {
+        if (top == elements.length - 1) {
+            System.out.println("Stack is full! Cannot push.");
+            return;
+        }
+        elements[++top] = item;
+    }
+
+    public String peek() {
+        if (isEmpty()) return null;
+        return elements[top];
+    }
+
+    public String pop() {
+        if (isEmpty()) {
+            System.out.println("Stack is empty!");
+            return null;
+        }
+        return elements[top--];
+    }
+
+    public boolean isEmpty() {
+        return top == -1;
+    }
+}
+
+public class TextEditorUndo {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        ArrayStack undoStack = new ArrayStack();
+
+        while (true) {
+            System.out.println("\n--- Text Editor ---");
+            System.out.println("1. Type text");
+            System.out.println("2. Undo");
+            System.out.println("3. View current text");
+            System.out.println("4. Exit");
+
+            int choice = sc.nextInt();
+            sc.nextLine(); // consume newline
+
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter text: ");
+                    String text = sc.nextLine();
+                    undoStack.push(text);
+                    break;
+
+                case 2:
+                    String undone = undoStack.pop();
+                    if (undone != null) {
+                        System.out.println("Undo: " + undone);
+                    }
+                    break;
+
+                case 3:
+                    String current = undoStack.peek();
+                    System.out.println("Current text: " + (current != null ? current : "No text"));
+                    break;
+
+                case 4:
+                    System.out.println("Exiting...");
+                    sc.close();
+                    return;
+
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        }
+    }
+}
+
+
+---
+
+👉 So yes, your program is mostly correct, just a few minor fixes (like String case-sensitivity and println).
+
+Would you like me to also add a “Redo” option (another stack) so your editor can handle both Undo & Redo?
+
